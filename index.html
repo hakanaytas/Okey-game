@@ -7,6 +7,8 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <meta name="theme-color" content="#06292b" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
     <title>Okey · CodeBug</title>
     <style>
       * {
@@ -53,8 +55,9 @@
       .game {
         max-width: 1440px;
         margin: auto;
+        height: 100vh;
         height: 100dvh;
-        min-height: 345px;
+
         display: flex;
         flex-direction: column;
         padding: max(5px, env(safe-area-inset-top))
@@ -573,7 +576,6 @@
         }
         .game {
           padding-inline: 6px;
-          min-height: 550px;
         }
         .playfield {
           display: grid;
@@ -749,7 +751,6 @@
       @media (max-height: 380px) {
         .game {
           gap: 1px;
-          min-height: 310px;
         }
         .myline button,
         header button {
@@ -783,6 +784,169 @@
           display: none;
         }
       }
+      /* Dynamic mobile viewport, including landscape cutouts and gesture bars. */
+      :root {
+        --top: env(safe-area-inset-top, 0px);
+        --bottom: env(safe-area-inset-bottom, 0px);
+        --left: env(safe-area-inset-left, 0px);
+        --right: env(safe-area-inset-right, 0px);
+      }
+      html,
+      body {
+        overscroll-behavior: none;
+      }
+      .game {
+        min-height: 0;
+        padding-top: max(var(--top), var(--py, 5px));
+        padding-bottom: max(var(--bottom), var(--pb, 8px));
+        padding-left: max(var(--left), var(--px, 10px));
+        padding-right: max(var(--right), var(--px, 10px));
+      }
+      .menu-panel,
+      dialog,
+      .drawer {
+        max-height: calc(94dvh - var(--top) - var(--bottom));
+        max-width: calc(94vw - var(--left) - var(--right));
+        overscroll-behavior: contain;
+      }
+      #gameMainMenu.open {
+        padding: var(--top) var(--right) var(--bottom) var(--left);
+      }
+      .drawer.open {
+        top: calc(3dvh + var(--top));
+        right: calc(3vw + var(--right));
+      }
+      #fullScreen {
+        display: grid;
+        place-items: center;
+        padding: 6px;
+        min-width: 34px;
+      }
+      #fullScreen svg {
+        height: 19px;
+        width: 19px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2.2;
+      }
+      #fullScreen[aria-pressed="true"] .expand,
+      #fullScreen[aria-pressed="false"] .collapse {
+        display: none;
+      }
+      @media (max-width: 435px) {
+        header strong {
+          display: none;
+        }
+      }
+      @media (max-width: 355px) {
+        header button {
+          padding-inline: 4px;
+        }
+        #fullScreen {
+          min-width: 30px;
+        }
+      }
+      @media (max-width: 600px) and (orientation: portrait) {
+        .game {
+          --px: 6px;
+        }
+      }
+      @media (max-height: 560px) {
+        .game {
+          --px: 8px;
+          --py: 3px;
+          --pb: 5px;
+        }
+      }
+      @media (max-height: 380px) {
+        #fullScreen {
+          padding: 2px 6px;
+        }
+      }
+      @media (orientation: landscape) and (max-height: 340px) {
+        .myline {
+          display: none;
+        }
+        .players .avatar {
+          display: none;
+        }
+        .players > div {
+          padding: 1px;
+        }
+        .playfield {
+          --h: clamp(29px, 11dvh, 37px);
+        }
+        #rack {
+          --r: clamp(26px, 10dvh, 34px);
+        }
+        .supply,
+        .pile {
+          margin-top: 14px;
+        }
+        .supply {
+          margin-top: 0;
+        }
+        .pile:before {
+          bottom: calc(100% + 2px);
+        }
+        .menu-panel {
+          padding: 9px;
+        }
+        .menu-panel h1,
+        .menu-panel p {
+          display: none;
+        }
+      }
+      @media (orientation: landscape) and (max-height: 270px) {
+        .players {
+          display: none;
+        }
+        #rack {
+          --r: 25px;
+        }
+        .game {
+          font-size: 11px;
+        }
+      }
+      @media (orientation: portrait) and (max-height: 610px) {
+        .game {
+          gap: 2px;
+          --py: 3px;
+          --pb: 4px;
+        }
+        .controls button {
+          min-height: 34px;
+        }
+        #rack {
+          --r: min(11vw, 6dvh);
+        }
+        .playfield {
+          --h: min(13vw, 7.3dvh);
+        }
+        .players .avatar {
+          display: none;
+        }
+        .players > div {
+          padding: 2px;
+        }
+      }
+      .players > div > div {
+        overflow: hidden;
+      }
+      @media (orientation: portrait) and (max-height: 520px) {
+        .players small {
+          display: none;
+        }
+        header button {
+          padding: 4px;
+        }
+      }
+      @media (orientation: landscape) and (max-height: 520px) {
+        .players > div > div {
+          white-space: nowrap;
+          text-overflow: ellipsis;
+        }
+      }
     </style>
   </head>
   <body>
@@ -804,6 +968,18 @@
           <button id="history">Atılanlar</button
           ><button id="radioBtn" aria-label="Radyo">📻</button
           ><button id="menuBtn" aria-label="İkramlar">☕</button>
+          <button id="fullScreen" aria-label="Tam ekran">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                class="expand"
+                d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"
+              />
+              <path
+                class="collapse"
+                d="M9 3V9H3 M21 9H15V3 M15 21V15H21 M3 15H9V21"
+              />
+            </svg>
+          </button>
         </nav>
       </header>
       <section class="players">
@@ -2117,6 +2293,7 @@
       $("new").addEventListener("click", () => {
         $("cancelRestart").onclick = () => $("dialog").close();
         $("restart").onclick = () => {
+          enterFull();
           menuClose();
           next(true);
         };
@@ -2519,7 +2696,67 @@
         menuOverlay.classList.remove("open");
         schedule();
       };
-      document.getElementById("resumeGame").onclick = menuClose;
+      const fullButton = $("fullScreen");
+      const root = document.documentElement;
+      const isFull = () =>
+        !!(document.fullscreenElement || document.webkitFullscreenElement);
+      const installed = matchMedia(
+        "(display-mode: fullscreen), (display-mode: standalone)",
+      );
+      function syncFullButton() {
+        const active = isFull();
+        const label = active ? "Tam ekrandan çık" : "Tam ekran";
+        fullButton.title = label;
+        fullButton.setAttribute("aria-label", label);
+        fullButton.setAttribute("aria-pressed", String(active));
+        fullButton.hidden =
+          !active && (installed.matches || navigator.standalone === true);
+      }
+      let automatic = true;
+      async function enterFull(manual = false) {
+        if (isFull() || installed.matches || navigator.standalone === true)
+          return;
+        if (
+          !manual &&
+          (!automatic ||
+            !matchMedia("(pointer: coarse), (max-width: 760px)").matches)
+        )
+          return;
+        automatic = false;
+        try {
+          if (root.requestFullscreen)
+            await root.requestFullscreen({ navigationUI: "hide" });
+          else if (root.webkitRequestFullscreen)
+            await root.webkitRequestFullscreen();
+          else throw new Error();
+        } catch {
+          if (manual)
+            modal(
+              "Tam ekran",
+              "<p>Tarayıcı tam ekrana izin vermedi. Oyun bağlantısını doğrudan Chrome veya Safari’de açıp tekrar dene. Telefonda tarayıcı menüsünden Ana Ekrana Ekle seçeneğini de kullanabilirsin.</p>",
+            );
+        }
+        syncFullButton();
+      }
+      fullButton.onclick = async () => {
+        if (!isFull()) return enterFull(true);
+        automatic = false;
+        try {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else document.webkitExitFullscreen();
+        } catch {
+          message("Tam ekrandan çıkmak için telefonun geri tuşunu kullan.");
+        }
+        syncFullButton();
+      };
+      for (const type of ["fullscreenchange", "webkitfullscreenchange"])
+        document.addEventListener(type, syncFullButton);
+      installed.addEventListener?.("change", syncFullButton);
+      syncFullButton();
+      $("resumeGame").onclick = () => {
+        enterFull();
+        menuClose();
+      };
       document.getElementById("newGameFromMenu").onclick = () =>
         $("new").click();
       document.getElementById("menuScores").onclick = () => {
